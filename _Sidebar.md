@@ -1,4 +1,3 @@
-
 * [Installation](#installation)
 * [Getting Started](#getting-started)
 * [Routing](#routing)
