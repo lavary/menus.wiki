@@ -1174,12 +1174,3 @@ $factory->setConfiguration(new Configuration('/path/to/menu.yml'));
 // ...
 
 ```
-
-## If You Need Help
-
-Please submit all issues and questions using GitHub issues and I will try to help you.
-
-
-## License
-
-*Menu* is free software distributed under the terms of the MIT license.
