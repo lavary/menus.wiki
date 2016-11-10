@@ -1,130 +1,202 @@
-
 ## Installation
 
-In `require` key of `composer.json` file, add `lavary/laravel-menu": "dev-master`:
-
-```
-...
-"require": {
-	"laravel/framework": "5.1.*",
-	"lavary/laravel-menu": "dev-master"
-  }  
-```
-  
-Run the `composer update` command:
+To install it, use composer:
 
 ```bash
-composer update
+composer require lavary/menu
 ```
 
-Now, append Laravel Menu service provider to `providers` array in `config/app.php`.
+## Creating Menus
+
+You can create a menu by using `make()` method. Here's a basic usage:
 
 ```php
 <?php
 
-'providers' => [
+use Lavary\Menu;
 
-        /*
-         * Laravel Framework Service Providers...
-         */
-        Illuminate\Foundation\Providers\ArtisanServiceProvider::class,
-        Illuminate\Auth\AuthServiceProvider::class,
-        Illuminate\Broadcasting\BroadcastServiceProvider::class,
-	
-	...
-        
-        'Lavary\Menu\ServiceProvider',
-        
-        ...
+$factory = new Menu();
 
-],
-?>
-```
-
-At the end of `config/app.php` add `'Menu'    => 'Lavary\Menu\Facade'` to the `$aliases` array:
-
-```php
-<?php
-
-'aliases' => [
-
-    'App'       => Illuminate\Support\Facades\App::class,
-    'Artisan'   => Illuminate\Support\Facades\Artisan::class,
-    ...
-    'Menu'       => 'Lavary\Menu\Facade',
-
-],
-?>
-```
-
-This registers the package with Laravel and creates an alias called `Menu`.
-
-
-## Getting Started
-
-You can define the menu definitions inside a [laravel middleware](http://laravel.com/docs/master/middleware). As a result anytime a request hits your application, the menu objects will be available to all your views.
-
-
-Here is a basic usage:
-
-
-```php
-<?php
-Menu::make('MyNavBar', function($menu){
-  
+$factory->make('MyNavBar', function($menu) {
   $menu->add('Home');
-  $menu->add('About',    'about');
+  $menu->add('About', 'about');
   $menu->add('services', 'services');
-  $menu->add('Contact',  'contact');
+  $menu->add('Contact', 'contact');
+})
+```
+
+`make()` accepts a **name** and a **callable** as the argument. This is where you can define your menu items -  by using `add()` method. 
+
+`make()` creates a root node, which is an instance of `\Lavary\Menu\Item` itself (This root node does nothing but acts as the parent container for other items ). Then, it calls the passed in callable with the root node object as the argument . Finally, within the callback function, the items are added to the root node.
+
+### Adding Items
+
+To define the menu items, we use `add()` method. `add()`  accepts two arguments, the first parameter is the item's title, and the second one is either a **simple URL** or an **array of options**. The option's array may contain a number of HTML attributes or a group of settings to define the item's characteristics.
+
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+
+$factory->make('MyNavBar', function($menu) {
+  // Simple URLs
+  $menu->add('Home');
+  $menu->add('About', 'about');
   
+  // Using the option array
+  $menu->add('services', ['url' => 'services', 'class' => 'foo']);
+  $menu->add('Contact', ['url' => 'contact', 'data-role' => 'item']);
 });
-?>
 ```
 
-**Attention** `$MyNavBar` is just a hypothetical name I used in these examples; You may name your menus whatever you please.
-
-In the above example `Menu::make()` creates a menu named `MyNavBar`, Adds the menu instance to the `Menu::collection` and ultimately makes `$myNavBar` object available across all application views.
-
-This method accepts a callable inside which you can define your menu items. `add` method defines a new item. It receives two parameters, the first one is the item title and the second one is options.
-
-*options* can be a simple string representing a URL or an associative array of options and HTML attributes which we'll discuss shortly.
-
-
-
-**To render the menu in your view:**
-
-`Laravel-menu` provides three rendering methods out of the box. However you can create your own rendering method using the right methods and attributes.
-
-As noted earlier, `laravel-menu` provides three rendering formats out of the box, `asUl()`, `asOl()` and `asDiv()`. You can read about the details [here](#rendering-methods).
+Each menu that you create with `make()` is stored in `$collection` attribute of `Menu` class . This means we can manage several menus (for example,  a sidebar or a navigation menu with just one instance of `Menu` class). 
 
 ```php
-{!! $MyNavBar->asUl() !!}
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+
+// First Menu
+$factory->make('MyNavBar', function($menu) {
+  $menu->add('Home');
+  $menu->add('About', 'about');
+  $menu->add('services', 'services');
+  $menu->add('Contact', 'contact');
+});
+
+// Second menu
+$factory->make('SideBar', function($menu) {
+  $menu->add('Item', 'item/url');
+})
 ```
 
-You can also access the menu object via the menu collection:
+In the preceding code, we have two root nodes `MyNavBar` and `SideBar` which are stored in property `$collection` of `$factory` class.
+
+### Getting Menus from the Collection
+
+To fetch a certain menu from the collection, you can use `get()` :
 
 ```php
-{!! Menu::get('MyNavBar')->asUl() !!}
+<?php
+// ...
+$navbar  = $factory->get('MyNavBar')->asUl();
+$sidebar = $factory->get('SideBar')->asBootstrap();
+// ...    
 ```
 
-This will render your menu like so:
+## Rendering the Menus
+
+Menu currently provides four rendering method out of the box: `asUl()`, `asOl()`, `asDiv()`, and of course `asBootstrap()`.
+
+```php
+// ...
+echo $menu->get('myNavBar')->asUl();
+```
+
+Which outputs:
 
 ```html
 <ul>
-  <li><a href="http://yourdomain.com">Home</a></li>
-  <li><a href="http://yourdomain.com/about">About</a></li>
-  <li><a href="http://yourdomain.com/services">Services</a></li>
-  <li><a href="http://yourdomain.com/contact">Contact</a></li>
+  <li><a href="">Home</a></li>
+  <li><a href="/about">About</a></li>
+  <li><a href="/services">Services</a></li>
+  <li><a href="/contact">Contact</a></li>
 </ul>
 ```
-And that's all about it!
 
+Here's another example:
 
-## Routing
+```php
+// ...
+echo $menu->get('myNavBar')->asUl();
+```
 
-#### URLs
+Which outputs:
 
-You can simply assign a URL to your menu item by passing the URL as the second argument to `add` method:
+```html
+<div>
+  <div><a href="">Home</a></div>
+  <div><a href="/about">About</a></div>
+  <div><a href="/services">Services</a></div>
+  <div><a href="/contact">Contact</a></div>
+</div>
+```
+
+You can also pass an **array of attributes** to the rendering methods. They will be rendered as HTML attributes for the main container:
+
+```php
+// ...
+echo $menu->get('myNavBar')->asUl(['data-role' => 'menu', 'class' => 'nav nav-bar navbar-inverse']);
+// ...
+```
+
+will output:
+
+```html
+<ul data-role="menu" class="nav navbar navbar-inverse">
+  <li><a href="">Home</a></li>
+  <li><a href="/about">About</a></li>
+  <li><a href="/services">Services</a></li>
+  <li><a href="/contact">Contact</a></li>
+</ul>
+```
+
+### Custom Renderers
+
+You can also create your custom renderers by extending the abstract class `Lavary\Menu\Element\Element`. Then, call `render()` method, passing an instance of your custom renderer to it.
+
+```php
+<?php
+
+// ...
+$customRenderer = new CustomRenderer();
+$factory->get('myNavBar')->render($customerRenderer);
+// ...
+```
+
+The abstract class forces you to implement a method named `render()`.
+
+### Rendering a Portion of the Menu
+
+You can also render a portion of the menu instead of the whole menu:
+
+```php
+<?php
+// ...
+$factory->get('myNavbar')->get('about')->asBootstrap();
+```
+The preceding example will only render the children of item `About`.
+
+Or you can use the magic "Where" method to query through the items and render the result:
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+
+// First Menu
+$factory->make('MyNavBar', function($menu) {
+  $menu->add('Home')->data('show' => true);
+  $menu->add('About', 'about')->data('show' => true);
+  $menu->add('services', 'services')->data('show' => true);
+  $menu->add('Contact', 'contact')->data('show' => true);
+});
+
+$factory->get('MyNavBar')->whereShow(true);
+```
+
+Magic "Where" methods are explained in detail in the next sections.
+
+## URLs
+
+You define the item's URL by passing the URL as the second argument to the `add()` method:
 
 ```php
 <?php
@@ -133,476 +205,321 @@ $menu->add('About Us', 'about-us');
 // ...
 ```
 
-#### Named Routes
-
-`laravel-menu` supports named routes as well:
-
-This time instead of passing a simple string to `add()`, we pass an associative with key `route` and a named route as value:
+Or by specifying the `url` option in the options array:
 
 ```php
 <?php
-
-// Suppose we have these routes defined in our app/routes.php file 
-
-//...
-Route::get('/',        array('as' => 'home.page',  function(){...}));
-Route::get('about',    array('as' => 'page.about', function(){...}));
-//...
-
-// Now we make the menu:
-
-Menu::make('MyNavBar', function($menu){
-  
-  $menu->add('Home',     array('route'  => 'home.page'));
-  $menu->add('About',    array('route'  => 'page.about'));
-  // ...
-
-});
-?>
-```
-
-
-#### Controller Actions
-
-Laravel Menu supports controller actions as well.
-
-You will just need to set `action` key of your options array to a controller action:
-
-```php
-<?php
-
-// Suppose we have these routes defined in our app/Http/routes.php file
-
 // ...
-Route::get('services', 'ServiceController@index');
-//...
-
-
-  // ...
-  $menu->add('services', array('action' => 'ServicesController@index'));
-  // ...
-
-?>
+$menu->add('About Us', ['url' => 'about-us']);
+// ...
 ```
-
-
-**Note:** if you need to send some data to routes, URLs or controller actions as a query string, you can simply include them in an array along with the route, action or URL value:
-
-```php
-<?php
-Menu::make('MyNavBar', function($menu){
-  
-  $menu->add('Home',     array('route'  => 'home.page'));
-  $menu->add('About',    array('route'  => array('page.about', 'template' => 1)));
-  $menu->add('services', array('action' => array('ServicesController@index', 'id' => 12)));
- 
-  $menu->add('Contact',  'contact');
-
-});
-?>
-```
-
-#### HTTPS
-
-If you need to serve the route over HTTPS, call `secure()` on the item's `link` attribute or alternatively add key `secure` to the options array and set it to `true`:
-
-```php
-<?php
-	// ...
-	$menu->add('Members', 'members')->link->secure();
-	
-	
-	// or alternatively use the following method
-	
-	$menu->add('Members', array('url' => 'members', 'secure' => true));
-	
-	// ...
-
-?>
-```
-
-The output as `<ul>` would be:
-
-```html
-<ul>
-	...
-	<li><a href="https://yourdomain.com/members">Members</a></li>
-	...
-</ul>
-```
-
 
 ## Sub-items
 
-Items can have sub-items too: 
+Needless to say, items can have sub-items: 
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
-  //...
-  
-  $menu->add('About',    array('route'  => 'page.about'));
-  
-  // these items will go under Item 'About'
-  
-  // refer to about as a property of $menu object then call `add()` on it
-  $menu->about->add('Who We are', 'who-we-are');
+use Lavary\Menu;
 
-  // or
-  
-  $menu->get('about')->add('What We Do', 'what-we-do');
-  
-  // or
-  
-  $menu->item('about')->add('Our Goals', 'our-goals');
-  
-  //...
+$factory = new Menu();
 
+$factory->make('MyNavBar', function($menu) {
+  
+  $menu->add('Home');
+    
+  $menu->add('About', 'about');   
+    $menu->about->add('History', 'about/history');
+     $menu->about->add('Goals', 'about/goals');
+       $menu->about->goals->add('Another Item', 'about/goals/another/item')
+         $menu->about->goals->anotherItem('And another item', 'another/item')
+  
+  $services = $menu->add('services', 'services');
+    $services->add('Development', 'about/development');
+    $services->add('Consultation', 'about/consultation');
+
+  $menu->add('Contact', 'contact');
 });
-?>
+```
+As you can see, we can sequentially **chain** the items to go as deep as required. 
+
+This is done by referring to the item's nickname, which is the item's title in camel-case format:
+
+```php
+<?php
+// ...
+$menu->add('What We Do');
+
+// ... and this is how we refer to it:
+$menu->whatWeDo->add('Sub item', 'sub/item');
+// ...
 ```
 
-You can also chain the item definitions and go as deep as you wish:
+Since `add()` returns the item's object, we can store it in a variable for further reference:
 
-```php  
+```php
 <?php
+// ...
+$whatWeDo = $menu->add('What We Do');
 
-  // ...
-  
-  $menu->add('About',    array('route'  => 'page.about'))
-		     ->add('Level2', 'link address')
-		          ->add('level3', 'Link address')
-		               ->add('level4', 'Link address');
-        
-  // ...      
-?>
-```  
+// ... and this is how we refer to it:
+$whatWeDo->add('Sub item', 'sub/item');
+// ...
+```
 
-It is possible to add sub items directly using `parent` attribute:
+You can also use `get()` method to get the item by nickname:
 
-```php  
+```php
 <?php
-	//...
-	$menu->add('About',    array('route'  => 'page.about'));
-	$menu->add('Level2', array('url' => 'Link address', 'parent' => $menu->about->id));
-	//...
-?>
-```  
+// ...
+$menu->add('What We Do');
+
+// ... and this is how we refer to it:
+$menu->get('whatWeDo')->add('Sub item', 'sub/item');
+// ...
+```
+
+**All these three ways are identical.**
+
+Sub-items are stored within `$children` property of the parent item.
+
+`$children` is an instance of `Lavary\Menu\Collection`. You can get it by calling `getChildren()` against the parent item.
 
 ## Set Item's ID Manually
 
-When you add a new item, a unique ID is automatically assigned to the item. However, there are time when you're loading the menu items from the database and you have to set the ID manually. To handle this, you can call the `id()` method against the item's object and pass your desired ID:
+When you add a new item, a unique ID (which is a random string) is automatically assigned to the item. However, there are times when you need to define them manually. As an example when you're fetching the menu data from a database.
+
+To set the ID manually, you can use `setId()` method, passing your desired ID:
 
 ```php
 <?php
-	// ...
-	$menu->add('About', array('route' => 'page.about'))
-	     ->id('74398247329487')
-	// ...
+// ...
+$menu->add('About', array('url' => 'about'))
+     ->setId('74398247329487')
+// ...
 ```
 
-Alternatively, you can pass the ID as an element of the options array when adding the menu item:
+Alternatively, you can pass the ID as an element of the options array - when creating the item:
 
 ```php
 <?php
-	// ...
-	$menu->add('About', array('route' => 'page.about', 'id' => 74398247329487));
-	// ...
+// ...
+$menu->add('About', array('url' => 'about', 'id' => 74398247329487));
+// ...
 ```
+
+You can get the Item's ID by calling `getId()` against the item object.
 
 ## Set Item's Nickname Manually
 
-When you add a new item, a nickname is automatically assigned to the item for further reference. This nickname is the camel-cased form of the item's title. For instance, an item with the title: `About Us` would have the nickname: `aboutUs`.
-However there are times when you have to explicitly define your menu items owing to a special character set you're using. To do this, you may simply use the `nickname()` method against the item's object and pass your desired nickname to it:
+When you add a new item, a nickname - which is a camel-case form of the item's title - is automatically assigned to the item for reference. For example, an item with the title `About Us` would have the nickname `aboutUs`.
+
+Again there are times when you have to explicitly define the item's nickname. To do this, you can use `setNickname()`
 
 ```php
 <?php
-	// ...
-	$menu->add('About', array('route' => 'page.about'))
-	     ->nickname('about_menu_nickname');
-	     
-	// And use it like you normally would
-	$menu->item('about_menu_nickname');     
-	     
-	// ...
+// ...
+$menu->add('About', array('url' => 'about'))
+     ->setNickname('about_menu_nickname');
+     
+// And use it like you normally would
+$menu->get('about_menu_nickname');     
+     
+// ...
+```
+You can also pass the nickname as an element of the options array:
+
+```php
+<?php
+// ...
+$menu->add('About', array('url' => 'about', 'nickname' => 'about_menu_nickname'));
+
+// And use it like you normally would
+$menu->item('about_menu_nickname');    
+// ...
 ```
 
-Alternatively, you can pass the nickname as an element of the options array:
+To get the item's nickname, just call `getNickname()` as below:
 
 ```php
 <?php
-	// ...
-	$menu->add('About', array('route' => 'page.about', 'nickname' => 'about_menu_nickname'));
-	
-	// And use it like you normally would
-	$menu->item('about_menu_nickname');    
-	// ...
+// ...
+$menu->add('About', array('url' => 'about', 'nickname' => 'about_menu_nickname'));
+
+var_dump($menu->about->getNickname());
+// ...
 ```
 
 ## Referring to Items
 
+You can access defined items throughout the code from **inside** and **outside** of the callback function.
 
-You can access defined items throughout your code using the methods described below.
+### Get an Item by Nickname
 
-#### Get Item by Title
-
- along with item's title in *camel case*:
-
-```php
-<?php
-	// ...
-	
-	$menu->itemTitleInCamelCase ...
-	
-	// or
-	
-	$menu->get('itemTitleInCamelCase') ...
-	
-	// or
-	
-	$menu->item('itemTitleInCamelCase') ...
-	
-	// ...
-?>
-```
-
-As an example, let's insert a divider after `About us` item after we've defined it:
+As mentioned in the basic examples earlier, we can use item's nickname to refer to it:
 
 ```php
 <?php
-    // ...
-	
-	$menu->add('About us', 'about-us')
-	
-	$menu->aboutUs->divide();
-	
-	// or
-	
-	$menu->get('aboutUs')->divide();
-	
-	// or
-	
-	$menu->item('aboutUs')->divide();
-	
-	// ...
-?>
+
+use Lavary\Menu;
+
+// ...
+$factory = new Menu();
+
+$factory->make('MyNavBar', function($menu) {
+  $menu->add('Home');
+  // ...
+
+  // To refer to the item
+  $home = $menu->home;
+  // or
+  $home = $menu->get('home');
+});
 ```
 
-If you're not comfortable with the above method you can store the item's object reference in a variable for further reference:
+Or  the get the items from outside the callable:
+
+```php
+<?php
+
+use Lavary\Menu;
+
+// ...
+$factory = new Menu();
+
+$factory->make('MyNavBar', function($menu) {
+  $menu->add('Home');
+  // ... 
+});
+
+$home = $factory->get('myNavBar)->home;
+// Or
+$home = $factory->get('myNavBar)->get('home');
+```
+
+If you're not comfortable with the above methods, you may want to store the item in a variable:
 
 ```php
 <?php
 // ...
 $about = $menu->add('About', 'about');
+
 $about->add('Who We Are', 'who-we-are');
 $about->add('What We Do', 'what-we-do');
 // ...
 ```
+### Get Item By Id
 
-
-#### Get Item By Id
-
-You can also get an item by Id if needed:
-
-```php
-<?php
-	// ...
-	$menu->find(12) ...
-	// ...
-?>
-```
-
-#### Get All Items
-
-```php
-<?php
-	// ...
-	$menu->all();
-
-	// or outside of the builder context
-	Menu::get('MyNavBar')->all();
-	// ...
-?>
-```
-`all()` returns a *Laravel Collection*.
-
-#### Get the First Item
-
-```php
-<?php
-	// ...
-	$menu->first();
-
-	// or outside of the builder context
-	Menu::get('MyNavBar')->first();
-	// ...
-?>
-```
-
-#### Get the Last Item
-
-```php
-<?php
-	// ...
-	$menu->last();
-
-	// or outside of the builder context
-	Menu::get('MyNavBar')->last();
-	// ...
-?>
-```
-
-#### Get Sub-Items of the Item
-
-First of all you need to get the item using the methods described above then call `children()` on it.
-
-To get children of `About` item:
-
-```php
-<?php
-	// ...
-	$aboutSubs = $menu->about->children();
-
-	// or outside of the builder context
-	$aboutSubs = Menu::get('MyNavBar')->about->children();
-
-	// Or
-	$aboutSubs = Menu::get('MyNavBar')->item('about')->children();
-	// ...
-?>
-```
-`children()` returns a *Laravel Collection*.
-
-To check if an item has any children or not, you can use `hasChildren()`
-
-```php
-<?php
-	// ...
-	if( $menu->about->hasChildren() ) {
-		// Do something
-	}
-
-	// or outside of the builder context
-	Menu::get('MyNavBar')->about->hasChildren();
-
-	// Or
-	Menu::get('MyNavBar')->item('about')->hasChildren();
-	// ...
-?>
-```
-
-To get all descendants of an item you may use `all`:
+You can also get an item by ID, by using `find()` method:
 
 ```php
 <?php
 // ...
-$aboutSubs = $menu->about->all();
+$item = $menu->find(74398247329487)
 // ...
-
 ```
 
+### Get All Items
 
-#### Magic Where Methods
+ To get all the items, you can call `getChildren()` against the root node or any item with children - in that case, the children of that item are returned.
 
-You can also search the items collection by magic where methods.
-These methods are consisted of a `where` concatenated with a property (object property or even meta data)
+Here's an example:
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+
+$factory->make('MyNavBar', function($menu) {
+  $menu->add('Home');
+  $menu->add('About', about');
+  $menu->add('services', 'services');
+  $menu->add('Contact', 'contact');
+});
+
+$items = $factory->get('MyNavBar')->getChildren();
+
+// ...
+```
+
+`getChildren()` returns an instance of `\Lavary\Menu\Collection`. Since this collection implements the `Arrayable` interface, you can use it with all the PHP's array functions.
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+
+$factory->make('MyNavBar', function($menu) {
+  //...
+  $menu->add('About', 'about');
+    $menu->about->add('Goals', 'goals');
+    $menu->about->add('Portfolio', 'portfolio');
+ //...
+ 
+  $about_items = $menu->about->getChildren();
+
+});
+// ...
+```
+
+### Magic Methods
+
+You can also search the items by magic "where" methods. These methods consist of a 'where' keyword plus a property or metadata (metadata is explained in detail below).
 
 For example to get an item with parent equal to 12, you can use it like so:
 
 ```php
 <?php
-	// ...
-	$subs = $menu->whereParent(12);
-	// ...
-?>
+// ...
+$subs = $menu->whereParent(12);
+// ...
 ```
 
 Or to get item's with a specific meta data:
 
 ```php
 <?php
-	// ...
-	$menu->add('Home',     '#')->data('color', 'red');
-	$menu->add('About',    '#')->data('color', 'blue');
-	$menu->add('Services', '#')->data('color', 'red');
-	$menu->add('Contact',  '#')->data('color', 'green');
-	// ...
-	
-	// Fetch all the items with color set to red:
-	$reds = $menu->whereColor('red');
-	
-?>
+    // ...
+    $menu->add('Home',     '#')->data('color', 'red');
+    $menu->add('About',    '#')->data('color', 'blue');
+    $menu->add('Services', '#')->data('color', 'red');
+    $menu->add('Contact',  '#')->data('color', 'green');
+    // ...
+    
+    // Fetch all the items with color set to red:
+    $reds = $menu->whereColor('red');
 ```
 
-This method returns a *Laravel collection*.
+This method returns an instance of 'Lavary\Menu\Collection'. This class has been adapted from Laravel framework.
 
-If you need to fetch descendants of the matched items as well, Just set the second argument as true.
-
-```php
-<?php
-$reds = $menu->whereColor('red', true);
-```
-
-This will give all items with color red and their decsendants.
-
-
-## Referring to Menu Instances
-
-You might encounter situations when you need to refer to menu instances out of the builder context.
-
-
-To get a specific menu by name:
-
-```php
-<?php
-	// ...
-	$menu = Menu::get('MyNavBar');
-	// ...
-?>
-```
-
-Or to get all menus instances:
-
-```php
-<?php
-	// ...
-	$menus = Menu::all();
-	// ...
-?>
-```
-You can also call `getCollection()` to get the same result:
-
-```php
-<?php
-	// ...
-	$menus = Menu::getCollection();
-	// ...
-?>
-```
-
-Both methods return a *Laravel Collection*
 
 ## HTML Attributes
 
-Since all menu items would be rendered as HTML entities like list items or divs, you can define as many HTML attributes as you need for each item:
-
+Since all the menu items are rendered as HTML elements (like list items or divs), you can define HTML attributes for each item:
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
-  // As you see, you need to pass the second parameter as an associative array:
-  $menu->add('Home',     array('route'  => 'home.page',  'class' => 'navbar navbar-home', 'id' => 'home'));
-  $menu->add('About',    array('route'  => 'page.about', 'class' => 'navbar navbar-about dropdown'));
-  $menu->add('services', array('action' => 'ServicesController@index'));
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+
+  // As you can see, you need to pass the second parameter as an associative array:
+  $menu->add('Home',     array('url'  => 'home',  'class' => 'navbar navbar-home', 'id' => 'home'));
+  $menu->add('About',    array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));
+  $menu->add('services', 'services');
   $menu->add('Contact',  'contact');
 
 });
-?>
 ```
 
-If we choose HTML lists as our rendering format like `ul`, the result would be something similar to this:
+If we call `asUl()` on the root node, the result would be something similar to this:
 
 ```html
 <ul>
@@ -613,160 +530,105 @@ If we choose HTML lists as our rendering format like `ul`, the result would be s
 </ul>
 ```
 
-It is also possible to set or get HTML attributes after the item has been defined using `attr()` method.
+It is also possible to set or get HTML attributes after the item has been defined by using `attr()` method.
 
+`attr()` behaves differently based on the passed arguments. If you call `attr()` with one argument, it will return the attribute's value (if it's been already defined).
 
-If you call `attr()` with one argument, it will return the attribute value for you.
-If you call it with two arguments, It will consider the first and second parameters as a key/value pair and sets the attribute. 
-You can also pass an associative array of attributes if you need to add a group of HTML attributes in one step; Lastly if you call it without any arguments it will return all the attributes as an array.
+If you call it with two arguments, It will consider the first and second parameters as a key/value pair and sets a new attribute. 
 
-```php
-<?php
-	//...
-	$menu->add('About', array('url' => 'about', 'class' => 'about-item'));
-	
-	echo $menu->about->attr('class');  // output:  about-item
-	
-	$menu->about->attr('class', 'another-class');
-	echo $menu->about->attr('class');  // output:  about-item another-class
+You can also pass an array of attributes to add several of HTML attributes at once (This will override all the existing attributes  ).
 
-	$menu->about->attr(array('class' => 'yet-another', 'id' => 'about')); 
-	
-	echo $menu->about->attr('class');  // output:  about-item another-class yet-another
-	echo $menu->about->attr('id');  // output:  id
-	
-	print_r($menu->about->attr());
-	
-	/* Output
-	Array
-	(
-		[class] => about-item another-class yet-another
-		[id] => id
-	)
-	*/
-	
-	//...
-?>
-```
-
-You can use `attr` on a collection, if you need to target a group of items:
+Lastly, if you call it without any arguments, it will return all the attributes as an associative array.
 
 ```php
 <?php
-  // ...
-  $menu->add('About', 'about');
-  
-  $menu->about->add('Who we are', 'about/whoweare');
-  $menu->about->add('What we do', 'about/whatwedo');
-  
-  // add a class to children of About
-  $menu->about->children()->attr('class', 'about-item');
-  
-  // ...
+    //...
+    $menu->add('About', array('url' => 'about', 'class' => 'about-item'));
+    
+    echo $menu->about->attr('class');  // output:  about-item
+    
+    $menu->about->attr('class', 'another-class');
+    echo $menu->about->attr('class');  // output:  about-item another-class
+
+    $menu->about->attr(array('class' => 'yet-another', 'id' => 'about')); 
+    
+    echo $menu->about->attr('class');  // output:  about-item another-class yet-another
+    echo $menu->about->attr('id');  // output:  id
+    
+    print_r($menu->about->attr());
+    
+    /* Output
+    Array
+    (
+        [class] => about-item another-class yet-another
+        [id] => id
+    )
+    */
+    
+    //...
 ```
+
+You can use `attr` on a collection of items if you need to add the same arguments to those items at once.
+
+```php
+<?php
+// ...
+$menu->add('About', 'about');
+
+$menu->about->add('Who we are', 'about/who-we-are')->data('color', 'red');
+$menu->about->add('What we do', 'about/what-we-do')->data('color', 'red');
+
+// As mentioned earlier getChildren() returns a collection
+$menu->about->getChildren()->attr('class', 'about-item');
+// or
+$menu->about->whereColor('red')->attr('class', 'red-text');
+// ...
+```
+
+If you just want to add a class (or classes) to the item's `class` attribute, you can use `addClass()` method:
+
+```php
+<?php
+// ...
+$menu->about-addClass('another class for about');
+// ...
+```
+
+As a result, the passed in value will be appended to the item's existing classes.
 
 ## Manipulating Links
 
-All the HTML attributes will go to the wrapping tags(li, div, etc); You might encounter situations when you need to add some HTML attributes to `<a>` tags as well.
+All the HTML attributes will go to the wrapping tags (li, div, etc); You might encounter situations when you need to add some HTML attributes to `<a>` tags as well.
 
-Each `Item` instance has an attribute which stores an instance of `Link` object. This object is provided for you to manipulate `<a>` tags.
+Each `Lavary\Menu\Item` instance has a property which stores an instance of `Lavary\Menu\Link`. This object is provided for you to manipulate `<a>` tags as an independent entity.
 
-Just like each item, `Link` also has an `attr()` method which functions exactly like item's:
+Just like each item, `Link` also has an `attr()` method, which functions exactly the same as item's:
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
- //  ...
-  
-  $about = $menu->add('About',    array('route'  => 'page.about', 'class' => 'navbar navbar-about dropdown'));
-  
-  $about->link->attr(array('class' => 'dropdown-toggle', 'data-toggle' => 'dropdown'));
-  
- // ...
-  
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+//  ...
+$about = $menu->add('About', ['url'  => 'about', 'class' => 'navbar navbar-about dropdown']);
+$about->getLink()->attr(['class' => 'dropdown-toggle', 'data-toggle' => 'dropdown']);
+// ...  
 });
-?>
 ```
 
 #### Link's Href Property
 
-If you don't want to use the routing feature of `laravel-menu` or you don't want the builder to prefix your URL with anything (your host address for example), you can explicitly set your link's href property:
+If you don't want to use the routing feature provided by the package, you can explicitly set your link's href property:
 
 ```
 <?php
 // ...
-$menu->add('About')->link->href('#');
-// ...
-?>
-```
-
-## Active Item
-
-You can mark an item as activated using `active()` on that item:
-
-```php
-<?php
-	// ...
-	$menu->add('Home', '#')->active();
-	// ...
-	
-	/* Output
-	
-	<li class="active"><a href="#">#</a></li>	
-	
-	*/
-	
-?>
-```
-
-You can also add class `active` to the anchor element instead of the wrapping element (`div` or `li`):
-
-```php
-<?php
-	// ...
-	$menu->add('Home', '#')->link->active();
-	// ...
-	
-	/* Output
-	
-	<li><a class="active" href="#">#</a></li>	
-	
-	*/
-	
-?>
-```
-
-Laravel Menu does this for you automatically according to the current **URI** the time you register the item.
-
-You can also choose the element to be activated (item or the link) in `settings.php` which resides in package's config directory:
-
-```php
-
-	// ...
-	'active_element' => 'item',    // item|link
-	// ...
-
-```
-
-#### RESTful URLs
-
-RESTful URLs are also supported as long as `restful` option is set as `true` in `config/settings.php` file, E.g. menu item with url `resource` will be activated by `resource/slug` or `resource/slug/edit`.  
-
-You might encounter situations where your app is in a sub directory instead of the root directory or your resources have a common prefix; In such case you need to set `rest_base` option to a proper prefix for a better restful activation support. `rest_base` can take a simple string, array of string or a function call as value.
-
-#### URL Wildcards
-
-`laravel-menu` makes you able to define a pattern for a certain item, if the automatic activation can't help:
-
-```php
-<?php
-// ...
-$menu->add('Articles', 'articles')->active('this-is-another-url/*');
+$menu->add('About')->getLink()->href('something/as/url');
 // ...
 ```
 
-So `this-is-another-url`, `this-is-another-url/and-another` will both activate `Articles` item.
 
 ## Inserting a Separator
 
@@ -774,81 +636,59 @@ You can insert a separator after each item using `divide()` method:
 
 ```php
 <?php
-	//...
-	$menu->add('Separated Item', 'item-url')->divide()
-	
-	// You can also use it this way:
-	
-	$menu->('Another Separated Item', 'another-item-url');
-	
-	// This line will insert a divider after the last defined item
-	$menu->divide()
-	
-	//...
-	
-	/*
-	Output as <ul>:
-	
-		<ul>
-			...
-			<li><a href="item-url">Separated Item</a></li>
-			<li class="divider"></li>
-			
-			<li><a href="another-item-url">Another Separated Item</a></li>
-			<li class="divider"></li>
-			...
-		</ul>
-		
-	*/
+//...
+$menu->add('Item', 'item-url')->divide();
+//...
 
-?>
+/*
+Output as <ul>:
+<ul>
+    ...
+    <li><a href="item-url">Separated Item</a></li>
+    <li class="divider"></li>
+    ...
+</ul>   
+*/
 ```
 
 `divide()` also gets an associative array of attributes:
 
 ```php
 <?php
-	//...
-	$menu->add('Separated Item', 'item-url')->divide( array('class' => 'my-divider') );
-	//...
-	
-	/*
-	Output as <ul>:
-	
-		<ul>
-			...
-			<li><a href="item-url">Separated Item</a></li>
-			<li class="my-divider divider"></li>
-		
-			...
-		</ul>
-		
-	*/
-?>
-```
+//...
+$menu->add('Separated Item', 'item-url')->divide( array('class' => 'my-divider') );
+//...
+    
+/*
+Output as <ul>:
+<ul>
+    ...
+    <li><a href="item-url">Separated Item</a></li>
+    <li class="my-divider divider"></li>
 
+    ...
+</ul>   
+*/
+```
 
 ## Append and Prepend
 
-
-You can `append` or `prepend` HTML or plain-text to each item's title after it is defined:
+You can append or prepend HTML or plain-text to each item's title after it is defined:
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
-  // ...
-  
-  $about = $menu->add('About',    array('route'  => 'page.about', 'class' => 'navbar navbar-about dropdown'));
-  
-  $menu->about->attr(array('class' => 'dropdown-toggle', 'data-toggle' => 'dropdown'))
-              ->append(' <b class="caret"></b>')
-              ->prepend('<span class="glyphicon glyphicon-user"></span> ');
-              
-  // ...            
+use Lavary\Menu;
 
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+    // ...
+    $about = $menu->add('About', array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));
+
+    $menu->about->appendText(' <b class="caret"></b>')
+                ->prependText('<span class="glyphicon glyphicon-user"></span> ');          
+    // ...            
 });
-?>
 ```
 
 The above code will result:
@@ -856,248 +696,381 @@ The above code will result:
 ```html
 <ul>
   ...
-  
   <li class="navbar navbar-about dropdown">
-   <a href="about" class="dropdown-toggle" data-toggle="dropdown">
+   <a href="about">
      <span class="glyphicon glyphicon-user"></span> About <b class="caret"></b>
    </a>
   </li>
 </ul>
-
 ```
 
-You can call `prepend` and `append` on collections as well.
+You can call `prependText` and `appendText` on collections return by `getChildren()` or magic "where" methods as well.
 
 ## Raw Items
 
-To insert items as plain text instead of hyper-links you can use `raw()`:
+To insert items as plain text instead of clickable links you can use `raw()`:
 
 ```php
 <?php
-    // ...
-    $menu->raw('Item Title', array('class' => 'some-class'));  
-    
-    $menu->add('About', 'about');
-    $menu->About->raw('Another Plain Text Item')
-    // ...
-    
-    /* Output as an unordered list:
-       <ul>
-            ...
-            <li class="some-class">Item's Title</li>
-            <li>
-                About
-                <ul>
-                    <li>Another Plain Text Item</li>
-                </ul>
-            </li>
-            ...
-        </ul>
-    */
-?>
+// ...
+$menu->raw('Item Title', array('class' => 'some-class'));  
+
+$menu->add('About', 'about');
+$menu->About->raw('Another Plain Text Item')
+// ...
+
+/* Output as an unordered list:
+<ul>
+  ...
+  <li class="some-class">Item's Title</li>
+  <li>
+      About
+      <ul>
+          <li>Another Plain Text Item</li>
+      </ul>
+  </li>
+  ...
+</ul>
+*/
 ```
 
 
-## Menu Groups
+## Current Menu Item
 
-Sometimes you may need to share attributes between a group of items. Instead of specifying the attributes and options for each item, you may use a menu group feature:
-
-**PS:** This feature works exactly like Laravel group routes. 
-
+You can manually set a certain menu item as the **current** item by using `setAsCurrent()`  method. When an item is set as current, a group of attributes is applied to the item. These attributes - which we call them current-item-attributes - are configurable via the configuration file (more on this below).
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
+// ...
+$menu->add('Home', '#')->setAsCurrent();
+// ...
 
-  $menu->add('Home',     array('route'  => 'home.page', 'class' => 'navbar navbar-home', 'id' => 'home'));
+/* Output
+...
+<li class="active"><a href="#">#</a></li>
+...
+*/
+```
+
+Menu takes care of this automatically according to the current request **URI**. It also adds the current-item-attributes to the item's ancestors if the `current_affect_parents` option is enabled in the configuration file (more on this in the [Configuration]() section).
+
+### Matchers
+
+Menu uses a matcher class (`\Lavary\Menu\Matcher\MatcherInterface`) to determine whether an item is the current one or not. 
+
+To do this, it loops through a list of patterns registered with it. Each pattern is a class implementing the interface `\Lavary\Menu\Matcher\Pattern\PatternInterface`. 
+
+Normally, you don't have to define a matcher when creating menus, but if you want to use your own patterns or configure the existing ones, you should instantiate the matcher and add your custom patterns to it. Then, replace the `Menu`' default matcher with yours, by calling `setMatcher()` method.
+
+```php
+<?ph
+use Lavary\Menu\Menu;
+use Lavary\Menu\Matcher\Matcher;
+use Lavary\Menu\Matcher\Pattern\UriPattern;
+
+$factory = new Menu();
+
+$matcher = new Matcher();
+$matcher->addPattern(new YourCustomPattern());
+$matcher->addPattern(new UriPattern('current/request/uri'));
+
+$factory->setMatcher($matcher);
+
+$menu->make('MyNavBar', function ($m) {
+  // ...
+});
+```
+
+You can also create your own matcher by implementing `Lavary\Menu\Matcher\MatcherInterface` if you need more leverage.
+
+### Patterns
+
+As mentioned earlier, patterns are classes implementing the `Lavary\Menu\Matcher\Pattern\PatternInterface`
+
+Currently, two pattern classes namely `Lavary\Menu\Matcher\Pattern\UriPattern` and `Lavary\Menu\Matcher\Pattern\RegexPattern` are provided out of the box. 
+
+
+#### `UriPattern`
+
+You can match an item by using `Lavary\Menu\Matcher\Pattern\UriPattern`. This pattern matches an item if the item's URI is exactly the same as the **current request URI**. If you don't specify the current request URI for the pattern, the server value `$_SERVER['REQUEST_URI']` will be assumed. 
+
+This is the default pattern used by the matcher.
+
+#### `RegexPattern`
+
+You can also use regular expressions to match a URL. What you need to do is first, create an instance of the matcher and your add several instances of  `RegexPattern`  to it. This is useful when woking with RESTful systems.
+
+```php
+<?php
+
+use Lavary\Menu;
+use Lavary\Menu\Matcher\Matcher;
+use Lavary\Menu\Matcher\Pattern\RegexPattern;
+
+$factory = new Menu();
+
+$matcher = new Matcher();
+$matcher->addPattern(new RegexPattern('/\/books\/(.*)/'));
+$matcher->addPattern(new RegexPattern('/\/authors\/(.*)/'));
+
+$factory->setMatcher($matcher);
+
+$menu->make('MyNavBar', function ($m) {
+  // ...
+});
+```
+According to the preceding code, the matcher has two `RegexPattern` patterns to loop through. So all the below URIs are matched by these patterns:
+
+* `/books/create`
+* `/books/12/edit`
+* `/authors/create`
+* `/authors/12`
+
+As a shortcut you can use `addRegex` function on the matcher to do the same thing:
+
+```php
+<?php
+
+use Lavary\Menu;
+use Lavary\Menu\Matcher\Matcher;
+use Lavary\Menu\Matcher\Pattern\RegexPattern;
+
+$factory = new Menu();
+
+$matcher = new Matcher();
+$matcher->addRegex('/\/books\/(.*)/');
+$matcher->addRegex('/\/authors\/(.*)/');
+
+$factory->setMatcher($matcher);
+
+// ...
+```
+
+As mentioned earlier, you can create custom matchers and patterns if the existing ones do not meet your requirements. All you need to do is to implement `Lavary\Menu\Matcher\MatcherInterface` and `Lavary\Menu\Matcher\Pattern\PatternInterface` interfaces respectively.
+
+## Menu Groups
+
+One the most amazing things about Menu is **menu groups**. Sometimes you may need to share attributes between a group of items. Instead of specifying the attributes for each and every item, you may use a menu group. 
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+
+  $menu->add('Home', array('url'  => 'home', 'class' => 'navbar navbar-home', 'id' => 'home'));
   
-  $menu->group(array('style' => 'padding: 0', 'data-role' => 'navigation') function($m){
-    
-        $m->add('About',    array('route'  => 'page.about', 'class' => 'navbar navbar-about dropdown'));
-        $m->add('services', array('action' => 'ServicesController@index'));
+  $menu->group(array('style' => 'padding: 0', 'data-role' => 'navigation') function($m) {
+    $m->add('About',    array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));
+    $m->add('services', 'services');
   }
   
   $menu->add('Contact',  'contact');
 
 });
-?>
 ```
 
-Attributes `style` and `data-role` would be applied to both `About` and `Services` items:
+According to the above code, attributes `style` and `data-role` would be applied to the items defined within the group: `About` and `Services`.
+
+Here's the output:
 
 ```html
 <ul>
-    <li class="navbar navbar-home" id="home"><a href="http://yourdomain.com">Home</a></li>
-    <li style="padding: 0" data-role="navigation" class="navbar navbar-about dropdown"><a href="http://yourdomain.com/about"About</a></li>
-    <li style="padding: 0" data-role="navigation"><a href="http://yourdomain.com/services">Services</a></li>
+    <li class="navbar navbar-home" id="home"><a href="/home">Home</a></li>
+    <li style="padding: 0" data-role="navigation" class="navbar navbar-about dropdown"><a href="/about"About</a></li>
+    <li style="padding: 0" data-role="navigation"><a href="/services">Services</a></li>
+    <li><a href="/contact">Contact</li>
 </ul>
 ```
 
 
-## URL Prefixing
+### URL Prefixing
 
-Just like Laravel route prefixing feature, a group of menu items may be prefixed by using the `prefix` option in the  array being passed to the group.
-
-**Attention:** Prefixing only works on the menu items addressed with `url` but not `route` or `action`. 
+While using the grouping feature, we can add prefixes to be prepended to the items' URL defined within the group
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
-  $menu->add('Home',     array('route'  => 'home.page', 'class' => 'navbar navbar-home', 'id' => 'home'));
-  
-  $menu->add('About', array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));  // URL: /about 
-  
-  $menu->group(array('prefix' => 'about'), function($m){
-  
-  	$about->add('Who we are?', 'who-we-are');   // URL: about/who-we-are
-  	$about->add('What we do?', 'what-we-do');   // URL: about/what-we-do
-  	
-  });
-  
-  $menu->add('Contact',  'contact');
+use Lavary\Menu;
 
+$factory = new Menu();
+$factory->make('MyNavBar', function ($menu) {
+
+     $menu->add('Home', array('url'  => 'home', );  // URL: /home
+    $menu->add('About', array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));  // URL: /about
+  
+    $menu->about->group(array('prefix' => 'about'), function ($about) {
+  
+        $about->add('Who we are?', 'who-we-are');   // URL: about/who-we-are
+        $about->add('What we do?', 'what-we-do');   // URL: about/what-we-do
+    });
+  
+    $menu->add('Contact', 'contact');
 });
-?>
 ```
 
-This will generate:
+The above code outputs:
 
 ```html
 <ul>
-    <li  class="navbar navbar-home" id="home"><a href="/">Home</a></li>
-    
-    <li  data-role="navigation" class="navbar navbar-about dropdown"><a href="http://yourdomain.com/about/summary"About</a>
-    	<ul>
-    	   <li><a href="http://yourdomain.com/about/who-we-are">Who we are?</a></li>
-    	   <li><a href="http://yourdomain.com/about/who-we-are">What we do?</a></li>
-    	</ul>
+    <li><a href="/home">Home</a></li> 
+    <li data-role="navigation" class="navbar navbar-about dropdown"><a href="/about/summary"About</a>
+        <ul>
+           <li><a href="/about/who-we-are">Who we are?</a></li>
+           <li><a href="/about/who-we-are">What we do?</a></li>
+        </ul>
     </li>
-    
+
     <li><a href="services">Services</a></li>
     <li><a href="contact">Contact</a></li>
 </ul>
 ```
 
-## Nested Groups
 
-Laravel Menu supports nested grouping feature as well. A menu group merges its own attribute with its parent group then shares them between its wrapped items:
+> Although `group()` method can be called against every item. However, the items defined within the group doesn't have to be children of the item that invoked `group()`. 
+
+### Nested Groups
+
+Menu supports nested grouping as well. A menu group merges its own attribute with its parent group then shares them between the items defined within it.
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
-	// ...
-	
-	$menu->group(array('prefix' => 'pages', 'data-info' => 'test'), function($m){
-		
-		$m->add('About', 'about');
-		
-		$m->group(array('prefix' => 'about', 'data-role' => 'navigation'), function($a){
-		
-			$a->add('Who we are', 'who-we-are?');
-			$a->add('What we do?', 'what-we-do');
-			$a->add('Our Goals', 'our-goals');
-		});
-	});
-	
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+    // ...  
+    $menu->group(['prefix' => 'pages', 'data-info' => 'info'], function($m){       
+        $m->add('About', 'about');       
+        $m->group(['prefix' => 'about', 'data-role' => 'navigation'], function($a){        
+            $a->add('Who we are', 'who-we-are?');
+            $a->add('What we do?', 'what-we-do');
+            $a->add('Our Goals', 'our-goals');
+        });
+    });    
 });
-?>
 ```
 
-If we render it as a ul:
+If we render it as an unordered list:
 
 ```html
 <ul>
-	...
-	<li data-info="test">
-		<a href="http://yourdomain.com/pages/about">About</a>
-		<ul>
-			<li data-info="test" data-role="navigation"><a href="http://yourdomain.com/pages/about/who-we-are"></a></li>
-			<li data-info="test" data-role="navigation"><a href="http://yourdomain.com/pages/about/what-we-do"></a></li>
-			<li data-info="test" data-role="navigation"><a href="http://yourdomain.com/pages/about/our-goals"></a></li>
-		</ul>
-	</li>
+    <li data-info="info">
+        <a href="/pages/about">About</a>
+        <ul>
+            <li data-info="info" data-role="navigation"><a href="/pages/about/who-we-are"></a></li>
+            <li data-info="info" data-role="navigation"><a href="/pages/about/what-we-do"></a></li>
+            <li data-info="info" data-role="navigation"><a href="/pages/about/our-goals"></a></li>
+        </ul>
+    </li>
 </ul>
 ```
 
+> **Important:** Please note that if an item or group already has the attribute it will override its parent's. Only the attributes `prefix` and `class` are appended to the parent's value.
 
 ## Meta Data
 
-You might encounter situations when you need to attach some meta data to each item; This data can be anything from item placement order to permissions required for accessing the item; You can do this by using `data()` method.
+You might encounter situations when you need to assign some metadata to each item; This data can be for any use case from item's weight for sorting to item's or required permissions to display the items. 
 
-`data()` method works exactly like `attr()` method:
+To assign data to an item, you can use `data()` method. 
 
-If you call `data()` with one argument, it will return the data value for you.
-If you call it with two arguments, It will consider the first and second parameters as a key/value pair and sets the data. 
-You can also pass an associative array of data if you need to add a group of key/value pairs in one step; Lastly if you call it without any arguments it will return all data as an array.
+If you call `data()` with one argument, it will return the data value for you if it's already been defined.
+
+If you call it with two arguments, It will consider the first argument as the key and second argument as the value.
+
+You can also pass an associative array of data if you need to add a group of key/value pairs at once (This will override all the existing metadata).
+
+Lastly, if you call it without any arguments. it will return all data as an array.
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
+
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
 
   // ...
   
-  $menu->add('Users', array('route'  => 'admin.users'))
+  $menu->add('Users', array('url' => 'users'))
        ->data('permission', 'manage_users');
 
 });
-?>
 ```
 
-You can also access a data as if it's a property:
+Or to access it:
 
 ```php
 <?php
-	
-	//...
-	
-	$menu->add('Users', '#')->data('placement', 12);
-	
-	// you can refer to placement as if it's a public property of the item object
-	echo $menu->users->placement;    // Output : 12
-	
-	//...
-?>
+// ...
+var_dump($menu->users->data('permission'))
+// ...  
 ```
 
-Meta data don't do anything to the item and won't be rendered in HTML either. It is the developer who would decide what to do with them.
+A meta data doesn't do anything to the item's behavior on its own, and it won't be rendered in HTML either. It is the developer who decides what to do with it.
 
-You can use `data` on a collection, if you need to target a group of items:
+You can also call `data()` on a collection returned by `getChildren()` or magic "where" method, if you need to target a group of items:
 
 ```php
 <?php
-  // ...
-  $menu->add('Users', 'users');
-  
-  $menu->users->add('New User', 'users/new');
-  $menu->users->add('Uses', 'users');
-  
-  // add a meta data to children of Users
-  $menu->users->children()->data('anything', 'value');
-  
-  // ...
+// ...
+$menu->add('Users', 'users');
+$menu->users->add('New User', 'users/new');
+$menu->users->add('Uses', 'users');
+
+// add a meta data to children of Users
+$menu->users->children()->data('anything', 'value'); 
+// ...
 ```
+Meta data can also be used for sorting or filtering the items (More on this below).
+
+### Cascading Data
+
+You can also cascade this meta to the item's children. You only need to make sure `cascade_data` option is enabled in the configuration file (it is enabled by default). As a result, whenever you add a metadata entry to an item, the descendants will inherit it.
+
 
 ## Filtering the Items
 
-We can filter menu items by a using `filter()` method. 
-`Filter()` receives a closure which is defined by you.It then iterates over the items and run your closure on each of them.
+You can filter menu items by a using `filter()` method.  `Filter()` accepts either a key/value pair or a closure.
 
-You must return false for items you want to exclude and true for those you want to keep.
-
-
-Let's proceed with a real world scenario:
-
-I suppose your `User` model can check whether the user has an specific permission or not:
+The following example will filter the items based on metadata `show`.
 
 ```php
 <?php
-Menu::make('MyNavBar', function($menu){
 
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
+
+    $menu->add('Home', 'home')->data('show', true);
+    $menu->add('About', 'about')->data('show', true);
+    $menu->add('Services', 'services')->data('show', true);
+    $menu->add('Portfolio', 'portfolio')->data('show', false);
+    $menu->add('Contact', 'contact')->data('show', true);
+    
+})->filter('show', true);
+```
+According to the above code, the value of `show` must be true in order to be included in the filter result.
+
+If you want to pass a closure to `filter()`, you must return false for the items you want to exclude and true for those you want to keep.
+
+Here's a basic example:
+
+Let's just imagin the `User` model can check whether the user has an specific permission or not:
+
+```php
+<?php
+
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('MyNavBar', function($menu){
   // ...
-  
-  $menu->add('Users', array('route'  => 'admin.users'))
+  $menu->add('Users', array('url'  => 'admin/users'))
        ->data('permission', 'manage_users');
 
 })->filter(function($item){
@@ -1106,371 +1079,101 @@ Menu::make('MyNavBar', function($menu){
   }
   return false;
 });
-?>
 ```
-As you might have noticed we attached the required permission for each item using `data()`.
 
-As result, `Users` item will be visible to those who has the `manage_users` permission.
-
+As a result, `Users` item will be visible to those who has the `manage_users` permission. As you probably have noticed we attached the required permission for each item via `data()` method. 
 
 ## Sorting the Items
 
-`laravel-menu` can sort the items based on either a user defined function or a key which can be item properties like id,parent,etc or meta data stored with each item.
+You can sort the items by using `SortBy()` method. `sortBy` can sort items by a certain metadata or a user-defined function.
 
-
-To sort the items based on a property and or meta data:
+To sort the items based a metadata:
 
 ```php
 <?php
-Menu::make('main', function($m){
 
-	$m->add('About', '#')     ->data('order', 2);
-	$m->add('Home', '#')      ->data('order', 1);
-	$m->add('Services', '#')  ->data('order', 3);
-	$m->add('Contact', '#')   ->data('order', 5);
-	$m->add('Portfolio', '#') ->data('order', 4);
+use Lavary\Menu;
 
-})->sortBy('order');		
-?>
+$factory = new Menu();
+$factory->make('main', function ($menu) {
+    $menu->add('About', '#')     ->data('order', 2);
+    $menu->add('Home', '#')      ->data('order', 1);
+    $menu->add('Services', '#')  ->data('order', 3);
+    $menu->add('Contact', '#')   ->data('order', 5);
+    $menu->add('Portfolio', '#') ->data('order', 4);
+})->sortBy('order');
 ```
 
-`sortBy()` also receives a second parameter which specifies the ordering direction: Ascending order(`asc`) and Descending Order(`dsc`). 
+In the above code, the items are sorted in ascending order by `order`'s value.
 
-Default value is `asc`.
+`sortBy()` also receives a second parameter which specifies the ordering type: ascending order `asc` and descending order `desc`. 
 
+The default value is `asc`.
 
-To sort the items based on `Id` in descending order:
-
-```php
-<?php
-Menu::make('main', function($m){
-
-	$m->add('About');
-	$m->add('Home');
-	$m->add('Services');
-	$m->add('Contact');
-	$m->add('Portfolio');
-
-})->sortBy('id', 'desc');		
-?>
-```
-
-
-Sorting the items by passing a closure:
+You can also sort items by passing a callback function:
 
 ```php
 <?php
-Menu::make('main', function($m){
 
-	$m->add('About')     ->data('order', 2);
-	$m->add('Home')      ->data('order', 1);
-	$m->add('Services')  ->data('order', 3);
-	$m->add('Contact')   ->data('order', 5);
-	$m->add('Portfolio') ->data('order', 4);
+use Lavary\Menu;
+
+$factory = new Menu();
+$factory->make('main', function($m){
+
+    $m->add('About')     ->data('order', 2);
+    $m->add('Home')      ->data('order', 1);
+    $m->add('Services')  ->data('order', 3);
+    $m->add('Contact')   ->data('order', 5);
+    $m->add('Portfolio') ->data('order', 4);
 
 })->sortBy(function($items) {
-	// Your sorting algorithm here...
-	
-});		
-?>
+    // Your sorting algorithm here...
+});     
 ```
 
-The closure takes the items collection as argument.
-
-
-## Rendering Methods
-
-Several rendering formats are available out of the box:
-
-#### Menu as Unordered List
-
-```html
-  {!! $MenuName->asUl() !!}
-```
-
-`asUl()` will render your menu in an unordered list. it also takes an optional parameter to define attributes for the `<ul>` tag itself:
-
-```php
-{!! $MenuName->asUl( array('class' => 'awesome-ul') ) !!}
-```
-
-Result:
-
-```html
-<ul class="awesome-ul">
-  <li><a href="http://yourdomain.com">Home</a></li>
-  <li><a href="http://yourdomain.com/about">About</a></li>
-  <li><a href="http://yourdomain.com/services">Services</a></li>
-  <li><a href="http://yourdomain.com/contact">Contact</a></li>
-</ul>
-```
-
-#### Menu as Ordered List
-
-
-```php
-  {!! $MenuName->asOl() !!}
-```
-
-`asOl()` method will render your menu in an ordered list. it also takes an optional parameter to define attributes for the `<ol>` tag itself:
-
-```php
-{!! $MenuName->asOl( array('class' => 'awesome-ol') ) !!}
-```
-
-Result:
-
-```html
-<ol class="awesome-ol">
-  <li><a href="http://yourdomain.com">Home</a></li>
-  <li><a href="http://yourdomain.com/about">About</a></li>
-  <li><a href="http://yourdomain.com/services">Services</a></li>
-  <li><a href="http://yourdomain.com/contact">Contact</a></li>
-</ol>
-```
-
-#### Menu as Div
-
-
-```php
-  {!! $MenuName->asDiv() !!}
-```
-
-`asDiv()` method will render your menu as nested HTML divs. it also takes an optional parameter to define attributes for the parent `<div>` tag itself:
-
-```php
-{!! $MenuName->asDiv( array('class' => 'awesome-div') ) !!}
-```
-
-Result:
-
-```html
-<div class="awesome-div">
-  <div><a href="http://yourdomain.com">Home</a></div>
-  <div><a href="http://yourdomain.com/about">About</a></div>
-  <div><a href="http://yourdomain.com/services">Services</a></div>
-  <div><a href="http://yourdomain.com/contact">Contact</a></div>
-</div>
-```
-
-#### Menu as Bootstrap 3 Navbar
-
-Laravel Menu provides a parital view out of the box which generates menu items in a bootstrap friendly style which you can **include** in your Bootstrap based navigation bars:
-
-You can access the partial view by `config('laravel-menu.views.bootstrap-items')`.
-
-All you need to do is to include the partial view and pass the root level items to it:
-
-```
-...
-
-@include(config('laravel-menu.views.bootstrap-items'), array('items' => $mainNav->roots()))
-
-...
-
-```
-
-This is how your Bootstrap code is going to look like:
-
-```html
-<nav class="navbar navbar-default" role="navigation">
-  <div class="container-fluid">
-    <!-- Brand and toggle get grouped for better mobile display -->
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="#">Brand</a>
-    </div>
-
-    <!-- Collect the nav links, forms, and other content for toggling -->
-    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-      <ul class="nav navbar-nav">
-
-       @include(config('laravel-menu.views.bootstrap-items'), array('items' => $mainNav->roots()))
-
-      </ul>
-      <form class="navbar-form navbar-right" role="search">
-        <div class="form-group">
-          <input type="text" class="form-control" placeholder="Search">
-        </div>
-        <button type="submit" class="btn btn-default">Submit</button>
-      </form>
-      <ul class="nav navbar-nav navbar-right">
-
-        @include(config('laravel-menu.views.bootstrap-items'), array('items' => $loginNav->roots()))
-
-      </ul>
-    </div><!-- /.navbar-collapse -->
-  </div><!-- /.container-fluid -->
-</nav>
-```
-
-## Advanced Usage
-
-As noted earlier you can create your own rendering formats.
-
-#### A Basic Example
-
-If you'd like to render your menu(s) according to your own design, you should create two views.
-
-* `View-1`  This view contains all the HTML codes like `nav` or `ul` or `div` tags wrapping your menu items.
-* `View-2`  This view is actually a partial view responsible for rendering menu items (it is going to be included in `View-1`.)
-
-
-The reason we use two view files here is that `View-2` calls itself recursively to render the items to the deepest level required in multi-level menus.
-
-Let's make this easier with an example:
-
-In our `app/Http/routes.php`:
-
-```php
-<?php
-Menu::make('MyNavBar', function($menu){
-  
-  $menu->add('Home');
-  
-   $menu->add('About',    array('route'  => 'page.about'));
-   
-   $menu->about->add('Who are we?', 'who-we-are');
-   $menu->about->add('What we do?', 'what-we-do');
-
-  $menu->add('services', 'services');
-  $menu->add('Contact',  'contact');
-  
-});
-?>
-```
-
-In this example we name View-1 `custom-menu.blade.php` and View-2 `custom-menu-items.blade.php`.
-
-**custom-menu.blade.php**
-```php
-<nav class="navbar">
-  <ul class="horizontal-navbar">
-    @include('custom-menu-items', array('items' => $MyNavBar->roots()))
-  </ul>
-</nav><!--/nav-->
-```
-
-**custom-menu-items.blade.php**
-```php
-@foreach($items as $item)
-  <li @if($item->hasChildren()) class="dropdown" @endif>
-      <a href="{!! $item->url() !!}">{!! $item->title !!} </a>
-      @if($item->hasChildren())
-        <ul class="dropdown-menu">
-              @include('custom-menu-items', array('items' => $item->children()))
-        </ul> 
-      @endif
-  </li>
-@endforeach
-```
-
-Let's describe what we did above, In `custom-menus.blade.php` we put whatever HTML boilerplate code we had according to our design, then we included `custom-menu-items.blade.php` and passed the menu items at *root level* to `custom-menu-items.blade.php`:
-
-```php
-...
-@include('custom-menu-items', array('items' => $menu->roots()))
-...
-```
-
-In `custom-menu-items.blade.php` we ran a `foreach` loop and called the file recursively in case the current item had any children.
-
-To put the rendered menu in your application template, you can simply include `custom-menu` view in your master layout.
-
-#### Control Structure For Blade
-
-Laravel menu extends Blade to handle special layouts.
-
-##### @lm-attrs
-
-You might encounter situations when some of your HTML properties are explicitly written inside your view instead of dynamically being defined when adding the item; However you will need to merge these static attributes with your Item's attributes.
-
-```php
-@foreach($items as $item)
-  <li @if($item->hasChildren()) class="dropdown" @endif data-test="test">
-      <a href="{!! $item->url() !!}">{!! $item->title !!} </a>
-      @if($item->hasChildren())
-        <ul class="dropdown-menu">
-              @include('custom-menu-items', array('items' => $item->children()))
-        </ul> 
-      @endif
-  </li>
-@endforeach
-```
-
-In the above snippet the `li` tag has class `dropdown` and `data-test` property explicitly defined in the view; Laravel Menu provides a control structure which takes care of this.
-
-Suppose the item has also several attributes dynamically defined when being added:
-
-```php
-<?php
-// ...
-$menu->add('Dropdown', array('class' => 'item item-1', 'id' => 'my-item'));
-// ...
-```
-
-The view:
-
-```php
-@foreach($items as $item)
-  <li@lm-attrs($item) @if($item->hasChildren()) class="dropdown" @endif data-test="test" @lm-endattrs>
-      <a href="{!! $item->url !!}">{!! $item->title !!} </a>
-      @if($item->hasChildren())
-        <ul class="dropdown-menu">
-              @include('custom-menu-items', array('items' => $item->children()))
-        </ul> 
-      @endif
-  </li>
-@endforeach
-```
-
-This control structure automatically merges the static HTML properties with the dynamically defined properties.
-
-Here's the result:
-
-```
-...
-<li class="item item-1 dropdown" id="my-item" data-test="test">...</li>
-...
-```
+> The closure takes the root item as argument.
 
 
 ## Configuration
 
-You can adjust the behavior of the menu builder in `config/settings.php` file. Currently it provide a few options out of the box:
+You can adjust the behavior of the menu builder in the provided configuration file (`menu.yml`). By default, the configuration file shipped with the package is used by the menu builder. To customize the file, you better make a copy of the configuration file, then customize the settings. You can find the file in the package's root directory.
 
-* **auto_activate** Automatically activates menu items based on the current URI
-* **activate_parents** Activates the parents of an active item
-* **active_class** Default CSS class name for active items
-* **restful** Activates RESTful URLS. E.g `resource/slug` will activate item with `resource` url.
-* **cascade_data** If you need descendants of an item to inherit meta data from their parents, make sure this option is enabled.
-* **rest_base** The base URL that all restful resources might be prefixed with.
-* **active_element** You can choose the HTML element to which you want to add activation classes (anchor or the wrapping element).
+Here's the list of options you can modify inside the file:
 
-You're also able to override the default settings for each menu. To override settings for menu, just add the lower-cased menu name as a key in the settings array and add the options you need to override:
+
+| Option Name            | Description                                                                                                       | Possible Values  | Default Value |
+|------------------------|-------------------------------------------------------------------------------------------------------------------|------------------|---------------|
+| cascade_data           | If you need descendants of an item to inherit metadata from their parents,  make sure this option is enabled     | Boolean          | True          |
+| auto_activate          | Automatically set an item as current if its URI matches to one of the defined patterns                            | Boolean          | True          |
+| current_affect_parents | Set the ancestors of the current item as current                                                                  | Boolean          | True          |
+| active_attributes      | A list of attributes to be added to the current item                                                              | YAML options     | class: active |
+| active_element         | You can choose the HTML element to which you want to add activation attributes  (anchor or the wrapping element). | `item` or `link` | `item`          |
+
+To  use your own configuration file you can create an instance of `\Lavary\Menu\Configuration\Configuration` and pass it the `Menu` class constructor.
 
 ```php
 <?php
-return array(
-	'default' => array(
-		'auto_activate'    => true,
-		'activate_parents' => true,
-		'active_class'     => 'active',
-		'active_element'   => 'item',    // item|link
-		'restful'          => true,
-	),
-	'yourmenuname' => array(
-		'auto_activate'    => false
-	),
-);
+
+use Lavary\Menu\Configuration\Configuration;
+
+$factory = new Menu(new Configuration('/path/to/menu.yml'));
+
+// ...
+
 ```
 
+Alternatively you can use `setConfiguration()`:
 
+```php
+<?php
+
+use Lavary\Menu\Configuration\Configuration;
+
+$factory = new Menu();
+$factory->setConfiguration(new Configuration('/path/to/menu.yml'));
+// ...
+
+```
 
 ## If You Need Help
 
@@ -1479,4 +1182,4 @@ Please submit all issues and questions using GitHub issues and I will try to hel
 
 ## License
 
-*Laravel-Menu* is free software distributed under the terms of the MIT license.
+*Menu* is free software distributed under the terms of the MIT license.
