@@ -1,4 +1,4 @@
-v## Installation
+### Installation
 
 To install it, use composer:
 
