@@ -1029,9 +1029,10 @@ Meta data can also be used for sorting or filtering the items (More on this belo
 
 ### Cascading Data
 
-You can also cascade this meta to the item's children. You only need to make sure `cascade_data` option is enabled in the configuration file (it is enabled by default). As a result, whenever you add a metadata entry to an item, the descendants will inherit it.
+You can also cascade this meta to the item's children. You only need to make sure `cascade_data` option is enabled in the configuration file (it is enabled by default). As a result, whenever you add a metadata entry to an item, the existing descendants will inherit it.
 
-> **Very Important:** please note that cascading takes place when a metadata (or a group of metadata) is added to an item with children (if cascading is enabled). This means that it only affects the children created before the cascading process; The children created after the cascading won't inherit the metadata. The reason is that you might want to keep some metadata only for the parent while having the cascading feature enabled as well. So, if cascading is enabled and you want to add some metadata only to the parent, add them before you create any sub-items. 
+**Very Important Note:**
+The cascading process takes place when a metadata (or a group of metadata) is added to an item with children (if cascading is enabled). This means that it only affects the children created before the cascading process; The children created after the cascading won't inherit the metadata. The reason is that you might want to keep some metadata only for the parent while having the cascading feature enabled as well. So, if cascading is enabled and you want to add some metadata only for the parent, add them before you create any sub-items. 
 
 ## Filtering the Items
 
