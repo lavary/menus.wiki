@@ -3,7 +3,7 @@
 To install it, use composer:
 
 ```bash
-composer require lavary/menu
+composer require lavary/menus
 ```
 
 ## Creating Menus
@@ -13,7 +13,7 @@ You can create a menu by using `make()` method. Here's a basic usage:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -27,7 +27,7 @@ $factory->make('MyNavBar', function($menu) {
 
 `make()` accepts a **name** and a **callable** as the argument. This is where you can define your menu items -  by using `add()` method. 
 
-`make()` creates a root node, which is an instance of `\Lavary\Menu\Item` itself (This root node does nothing but acts as the parent container for other items ). Then, it calls the passed in callable with the root node object as the argument . Finally, within the callback function, the items are added to the root node.
+`make()` creates a root node, which is an instance of `\Lavary\Menus\Item` itself (This root node does nothing but acts as the parent container for other items ). Then, it calls the passed in callable with the root node object as the argument . Finally, within the callback function, the items are added to the root node.
 
 ### Adding Items
 
@@ -37,7 +37,7 @@ To define the menu items, we use `add()` method. `add()`  accepts two arguments,
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -57,7 +57,7 @@ Each menu that you create with `make()` is stored in `$collection` attribute of 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -91,7 +91,7 @@ $sidebar = $factory->get('SideBar')->asBootstrap();
 
 ## Rendering the Menus
 
-Menu currently provides four rendering method out of the box: `asUl()`, `asOl()`, `asDiv()`, and of course `asBootstrap()`.
+Menus currently provides four rendering method out of the box: `asUl()`, `asOl()`, `asDiv()`, and of course `asBootstrap()`.
 
 ```php
 // ...
@@ -148,7 +148,7 @@ will output:
 
 ### Custom Renderers
 
-You can also create your custom renderers by extending the abstract class `Lavary\Menu\Element\Element`. Then, call `render()` method, passing an instance of your custom renderer to it.
+You can also create your custom renderers by extending the abstract class `Lavary\Menus\Element\Element`. Then, call `render()` method, passing an instance of your custom renderer to it.
 
 ```php
 <?php
@@ -177,7 +177,7 @@ Or you can use the magic "Where" method to query through the items and render th
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -221,7 +221,7 @@ Needless to say, items can have sub-items:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -284,7 +284,7 @@ $menu->get('whatWeDo')->add('Sub item', 'sub/item');
 
 Sub-items are stored within `$children` property of the parent item.
 
-`$children` is an instance of `Lavary\Menu\Collection`. You can get it by calling `getChildren()` against the parent item.
+`$children` is an instance of `Lavary\Menus\Collection`. You can get it by calling `getChildren()` against the parent item.
 
 ## Setting Item's ID Manually
 
@@ -362,7 +362,7 @@ As mentioned in the basic examples earlier, we can use item's nickname to refer 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 // ...
 $factory = new Menu();
@@ -383,7 +383,7 @@ Or  the get the items from outside the callable:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 // ...
 $factory = new Menu();
@@ -429,7 +429,7 @@ Here's an example:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -445,12 +445,12 @@ $items = $factory->get('MyNavBar')->getChildren();
 // ...
 ```
 
-`getChildren()` returns an instance of `\Lavary\Menu\Collection`. Since this collection implements the `Arrayable` interface, you can use it with all the PHP's array functions.
+`getChildren()` returns an instance of `\Lavary\Menus\Collection`. Since this collection implements the `Arrayable` interface, you can use it with all the PHP's array functions.
 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 
@@ -495,7 +495,7 @@ Or to get item's with a specific meta data:
     $reds = $menu->whereColor('red');
 ```
 
-This method returns an instance of 'Lavary\Menu\Collection'. This class has been adapted from Laravel framework.
+This method returns an instance of 'Lavary\Menus\Collection'. This class has been adapted from Laravel framework.
 
 
 ## HTML Attributes
@@ -505,7 +505,7 @@ Since all the menu items are rendered as HTML elements (like list items or divs)
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -600,14 +600,14 @@ As a result, the passed in value will be appended to the item's existing classes
 
 All the HTML attributes will go to the wrapping tags (li, div, etc); You might encounter situations when you need to add some HTML attributes to `<a>` tags as well.
 
-Each `Lavary\Menu\Item` instance has a property which stores an instance of `Lavary\Menu\Link`. This object is provided for you to manipulate `<a>` tags as an independent entity.
+Each `Lavary\Menus\Item` instance has a property which stores an instance of `Lavary\Menus\Link`. This object is provided for you to manipulate `<a>` tags as an independent entity.
 
 Just like each item, `Link` also has an `attr()` method, which functions exactly the same as item's:
 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -678,7 +678,7 @@ You can append or prepend HTML or plain-text to each item's title after it is de
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -752,21 +752,21 @@ $menu->add('Home', '#')->setAsCurrent();
 */
 ```
 
-Menu takes care of this automatically according to the current request **URI**. It also adds the current-item-attributes to the item's ancestors if the `current_affect_parents` option is enabled in the configuration file (more on this in the [Configuration]() section).
+Menus takes care of this automatically according to the current request **URI**. It also adds the current-item-attributes to the item's ancestors if the `current_affect_parents` option is enabled in the configuration file (more on this in the [Configuration]() section).
 
 ### Matchers
 
-Menu uses a matcher class (`\Lavary\Menu\Matcher\MatcherInterface`) to determine whether an item is the current one or not. 
+Menus uses a matcher class (`\Lavary\Menus\Matcher\MatcherInterface`) to determine whether an item is the current one or not. 
 
-To do this, it loops through a list of patterns registered with it. Each pattern is a class implementing the interface `\Lavary\Menu\Matcher\Pattern\PatternInterface`. 
+To do this, it loops through a list of patterns registered with it. Each pattern is a class implementing the interface `\Lavary\Menus\Matcher\Pattern\PatternInterface`. 
 
 Normally, you don't have to define a matcher when creating menus, but if you want to use your own patterns or configure the existing ones, you should instantiate the matcher and add your custom patterns to it. Then, replace the `Menu`' default matcher with yours, by calling `setMatcher()` method.
 
 ```php
 <?ph
-use Lavary\Menu\Menu;
-use Lavary\Menu\Matcher\Matcher;
-use Lavary\Menu\Matcher\Pattern\UriPattern;
+use Lavary\Menus\Menu;
+use Lavary\Menus\Matcher\Matcher;
+use Lavary\Menus\Matcher\Pattern\UriPattern;
 
 $factory = new Menu();
 
@@ -781,18 +781,18 @@ $menu->make('MyNavBar', function ($m) {
 });
 ```
 
-You can also create your own matcher by implementing `Lavary\Menu\Matcher\MatcherInterface` if you need more leverage.
+You can also create your own matcher by implementing `Lavary\Menus\Matcher\MatcherInterface` if you need more leverage.
 
 ### Patterns
 
-As mentioned earlier, patterns are classes implementing the `Lavary\Menu\Matcher\Pattern\PatternInterface`
+As mentioned earlier, patterns are classes implementing the `Lavary\Menus\Matcher\Pattern\PatternInterface`
 
-Currently, two pattern classes namely `Lavary\Menu\Matcher\Pattern\UriPattern` and `Lavary\Menu\Matcher\Pattern\RegexPattern` are provided out of the box. 
+Currently, two pattern classes namely `Lavary\Menus\Matcher\Pattern\UriPattern` and `Lavary\Menus\Matcher\Pattern\RegexPattern` are provided out of the box. 
 
 
 #### `Uri Pattern`
 
-You can match an item by using `Lavary\Menu\Matcher\Pattern\UriPattern`. This pattern matches an item if the item's URI is exactly the same as the **current request URI**. If you don't specify the current request URI for the pattern, the server value `$_SERVER['REQUEST_URI']` will be assumed. 
+You can match an item by using `Lavary\Menus\Matcher\Pattern\UriPattern`. This pattern matches an item if the item's URI is exactly the same as the **current request URI**. If you don't specify the current request URI for the pattern, the server value `$_SERVER['REQUEST_URI']` will be assumed. 
 
 This is the default pattern used by the matcher.
 
@@ -803,9 +803,9 @@ You can also use regular expressions to match a URL. What you need to do is firs
 ```php
 <?php
 
-use Lavary\Menu;
-use Lavary\Menu\Matcher\Matcher;
-use Lavary\Menu\Matcher\Pattern\RegexPattern;
+use Lavary\Menus;
+use Lavary\Menus\Matcher\Matcher;
+use Lavary\Menus\Matcher\Pattern\RegexPattern;
 
 $factory = new Menu();
 
@@ -831,9 +831,9 @@ As a shortcut you can use `addRegex` function on the matcher to do the same thin
 ```php
 <?php
 
-use Lavary\Menu;
-use Lavary\Menu\Matcher\Matcher;
-use Lavary\Menu\Matcher\Pattern\RegexPattern;
+use Lavary\Menus;
+use Lavary\Menus\Matcher\Matcher;
+use Lavary\Menus\Matcher\Pattern\RegexPattern;
 
 $factory = new Menu();
 
@@ -846,16 +846,16 @@ $factory->setMatcher($matcher);
 // ...
 ```
 
-As mentioned earlier, you can create custom matchers and patterns if the existing ones do not meet your requirements. All you need to do is to implement `Lavary\Menu\Matcher\MatcherInterface` and `Lavary\Menu\Matcher\Pattern\PatternInterface` interfaces respectively.
+As mentioned earlier, you can create custom matchers and patterns if the existing ones do not meet your requirements. All you need to do is to implement `Lavary\Menus\Matcher\MatcherInterface` and `Lavary\Menus\Matcher\Pattern\PatternInterface` interfaces respectively.
 
 ## Menu Groups
 
-One the most amazing things about Menu is **menu groups**. Sometimes you may need to share attributes between a group of items. Instead of specifying the attributes for each and every item, you may use a menu group. 
+One the most amazing things about Menus is **menu groups**. Sometimes you may need to share attributes between a group of items. Instead of specifying the attributes for each and every item, you may use a menu group. 
 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -893,7 +893,7 @@ While using the grouping feature, we can add prefixes to be prepended to the ite
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function ($menu) {
@@ -933,12 +933,12 @@ The above code outputs:
 
 ### Nested Groups
 
-Menu supports nested grouping as well. A menu group merges its own attribute with its parent group then shares them between the items defined within it.
+Menus supports nested grouping as well. A menu group merges its own attribute with its parent group then shares them between the items defined within it.
 
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -988,7 +988,7 @@ Lastly, if you call it without any arguments. it will return all data as an arra
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -1041,7 +1041,7 @@ The following example will filter the items based on metadata `show`.
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -1065,7 +1065,7 @@ Let's just imagin the `User` model can check whether the user has an specific pe
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('MyNavBar', function($menu){
@@ -1092,7 +1092,7 @@ To sort the items based a metadata:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('main', function ($menu) {
@@ -1115,7 +1115,7 @@ You can also sort items by passing a callback function:
 ```php
 <?php
 
-use Lavary\Menu;
+use Lavary\Menus;
 
 $factory = new Menu();
 $factory->make('main', function($m){
@@ -1149,12 +1149,12 @@ Here's the list of options you can modify inside the file:
 | active_attributes      | A list of attributes to be added to the current item                                                              | YAML options     | class: active |
 | active_element         | You can choose the HTML element to which you want to add activation attributes  (anchor or the wrapping element). | `item` or `link` | `item`          |
 
-To  use your own configuration file you can create an instance of `\Lavary\Menu\Configuration\Configuration` and pass it the `Menu` class constructor.
+To  use your own configuration file you can create an instance of `\Lavary\Menus\Configuration\Configuration` and pass it the `Menu` class constructor.
 
 ```php
 <?php
 
-use Lavary\Menu\Configuration\Configuration;
+use Lavary\Menus\Configuration\Configuration;
 
 $factory = new Menu(new Configuration('/path/to/menu.yml'));
 
@@ -1167,7 +1167,7 @@ Alternatively you can use `setConfiguration()`:
 ```php
 <?php
 
-use Lavary\Menu\Configuration\Configuration;
+use Lavary\Menus\Configuration\Configuration;
 
 $factory = new Menu();
 $factory->setConfiguration(new Configuration('/path/to/menu.yml'));
