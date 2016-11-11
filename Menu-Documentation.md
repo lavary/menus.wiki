@@ -355,7 +355,7 @@ var_dump($menu->about->getNickname());
 
 You can access defined items throughout the code from **inside** and **outside** of the callback function.
 
-### Getingt Items by Nickname
+### Getting Items by Nickname
 
 As mentioned in the basic examples earlier, we can use item's nickname to refer to it:
 
