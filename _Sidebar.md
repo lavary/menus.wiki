@@ -27,7 +27,7 @@
     * [Regx Pattern](#regex-pattern)
 * [Menu Groups](#menu-groups)
   * [URL Prefixing](#url-prefixing)
-   *[Nested Groups](#nested-groups)
+  * [Nested Groups](#nested-groups)
 * [Metadata](#metadata)
   * [Cascading Data](#cascading-data)
 * [Filtering the Items](#filtering-the-items)
