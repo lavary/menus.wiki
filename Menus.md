@@ -146,6 +146,8 @@ will output:
 </ul>
 ```
 
+> **Note** When you're calling `asBootstrap()`, just make sure you have [Bootstrap's](http://getbootstrap.com/) Javascript and CSS files included in your template.
+
 ### Custom Renderers
 
 You can also create your custom renderers by extending the abstract class `Lavary\Menus\Renderer\Element`. Then, call `render()` method, passing an instance of your custom renderer to it.
