@@ -214,7 +214,7 @@ $menu->add('About Us', ['url' => 'about-us']);
 // ...
 ```
 
-## Sub-items
+## Sub-Items
 
 Needless to say, items can have sub-items: 
 
@@ -286,7 +286,7 @@ Sub-items are stored within `$children` property of the parent item.
 
 `$children` is an instance of `Lavary\Menu\Collection`. You can get it by calling `getChildren()` against the parent item.
 
-## Set Item's ID Manually
+## Setting Item's ID Manually
 
 When you add a new item, a unique ID (which is a random string) is automatically assigned to the item. However, there are times when you need to define them manually. As an example when you're fetching the menu data from a database.
 
@@ -311,7 +311,7 @@ $menu->add('About', array('url' => 'about', 'id' => 74398247329487));
 
 You can get the Item's ID by calling `getId()` against the item object.
 
-## Set Item's Nickname Manually
+## Setting Item's Nickname Manually
 
 When you add a new item, a nickname - which is a camel-case form of the item's title - is automatically assigned to the item for reference. For example, an item with the title `About Us` would have the nickname `aboutUs`.
 
@@ -355,7 +355,7 @@ var_dump($menu->about->getNickname());
 
 You can access defined items throughout the code from **inside** and **outside** of the callback function.
 
-### Get an Item by Nickname
+### Getingt Items by Nickname
 
 As mentioned in the basic examples earlier, we can use item's nickname to refer to it:
 
@@ -409,7 +409,7 @@ $about->add('Who We Are', 'who-we-are');
 $about->add('What We Do', 'what-we-do');
 // ...
 ```
-### Get Item By Id
+### Getting Items by Id
 
 You can also get an item by ID, by using `find()` method:
 
@@ -420,7 +420,7 @@ $item = $menu->find(74398247329487)
 // ...
 ```
 
-### Get All Items
+### Getting All Items
 
  To get all the items, you can call `getChildren()` against the root node or any item with children - in that case, the children of that item are returned.
 
@@ -790,13 +790,13 @@ As mentioned earlier, patterns are classes implementing the `Lavary\Menu\Matcher
 Currently, two pattern classes namely `Lavary\Menu\Matcher\Pattern\UriPattern` and `Lavary\Menu\Matcher\Pattern\RegexPattern` are provided out of the box. 
 
 
-#### `UriPattern`
+#### `Uri Pattern`
 
 You can match an item by using `Lavary\Menu\Matcher\Pattern\UriPattern`. This pattern matches an item if the item's URI is exactly the same as the **current request URI**. If you don't specify the current request URI for the pattern, the server value `$_SERVER['REQUEST_URI']` will be assumed. 
 
 This is the default pattern used by the matcher.
 
-#### `RegexPattern`
+#### `Regex Pattern`
 
 You can also use regular expressions to match a URL. What you need to do is first, create an instance of the matcher and your add several instances of  `RegexPattern`  to it. This is useful when woking with RESTful systems.
 
@@ -971,7 +971,7 @@ If we render it as an unordered list:
 
 > **Important:** Please note that if an item or group already has the attribute it will override its parent's. Only the attributes `prefix` and `class` are appended to the parent's value.
 
-## Meta Data
+## Metadata
 
 You might encounter situations when you need to assign some metadata to each item; This data can be for any use case from item's weight for sorting to item's or required permissions to display the items. 
 
