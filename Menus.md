@@ -52,7 +52,7 @@ $factory->make('MyNavBar', function($menu) {
 });
 ```
 
-Each menu that you create with `make()` is stored in `$collection` attribute of `Menu` class . This means we can manage several menus (for example,  a sidebar or a navigation menu with just one instance of `Menu` class). 
+Each menu that you create with `make()` is stored in `$collection` attribute of `MenuFactory` class . This means we can manage several menus (for example,  a sidebar or a navigation menu with just one instance of `MenuFactory` class). 
 
 ```php
 <?php
@@ -760,7 +760,7 @@ Menus uses a matcher class (`\Lavary\Menus\Matcher\MatcherInterface`) to determi
 
 To do this, it loops through a list of patterns registered with it. Each pattern is a class implementing the interface `\Lavary\Menus\Matcher\Pattern\PatternInterface`. 
 
-Normally, you don't have to define a matcher when creating menus, but if you want to use your own patterns or configure the existing ones, you should instantiate the matcher and add your custom patterns to it. Then, replace the `Menu`' default matcher with yours, by calling `setMatcher()` method.
+Normally, you don't have to define a matcher when creating menus, but if you want to use your own patterns or configure the existing ones, you should instantiate the matcher and add your custom patterns to it. Then, replace the default matcher with yours, by calling `setMatcher()` method.
 
 ```php
 <?ph
@@ -1149,7 +1149,7 @@ Here's the list of options you can modify inside the file:
 | active_attributes      | A list of attributes to be added to the current item                                                              | YAML options     | class: active |
 | active_element         | You can choose the HTML element to which you want to add activation attributes  (anchor or the wrapping element). | `item` or `link` | `item`          |
 
-To  use your own configuration file you can create an instance of `\Lavary\Menus\Configuration\Configuration` and pass it the `Menu` class constructor.
+To  use your own configuration file you can create an instance of `\Lavary\Menus\Configuration\Configuration` and pass it the `MenuFactory` class constructor.
 
 ```php
 <?php
