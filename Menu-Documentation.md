@@ -22,7 +22,7 @@ $factory->make('MyNavBar', function($menu) {
   $menu->add('About', 'about');
   $menu->add('services', 'services');
   $menu->add('Contact', 'contact');
-})
+});
 ```
 
 `make()` accepts a **name** and a **callable** as the argument. This is where you can define your menu items -  by using `add()` method. 
