@@ -13,11 +13,11 @@ You can create a menu by using `make()` method. Here's a basic usage:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home');
   $menu->add('About', 'about');
   $menu->add('services', 'services');
@@ -37,11 +37,11 @@ To define the menu items, we use `add()` method. `add()`  accepts two arguments,
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   // Simple URLs
   $menu->add('Home');
   $menu->add('About', 'about');
@@ -52,17 +52,17 @@ $factory->make('MyNavBar', function($menu) {
 });
 ```
 
-Each menu that you create with `make()` is stored in `$collection` attribute of `MenuFactory` class . This means we can manage several menus (for example,  a sidebar or a navigation menu with just one instance of `MenuFactory` class). 
+Each menu that you create with `make()` is stored in `$collection` attribute of `MenuBuilder` class . This means we can manage several menus (for example,  a sidebar or a navigation menu with just one instance of `MenuBuilder` class). 
 
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
 // First Menu
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home');
   $menu->add('About', 'about');
   $menu->add('services', 'services');
@@ -70,12 +70,12 @@ $factory->make('MyNavBar', function($menu) {
 });
 
 // Second menu
-$factory->make('SideBar', function($menu) {
+$builder->make('SideBar', function($menu) {
   $menu->add('Item', 'item/url');
 })
 ```
 
-In the preceding code, we have two root nodes `MyNavBar` and `SideBar` which are stored in property `$collection` of `$factory` class.
+In the preceding code, we have two root nodes `MyNavBar` and `SideBar` which are stored in property `$collection` of `$builder` class.
 
 ### Getting Menus from the Collection
 
@@ -84,8 +84,8 @@ To fetch a certain menu from the collection, you can use `get()` :
 ```php
 <?php
 // ...
-$navbar  = $factory->get('MyNavBar')->asUl();
-$sidebar = $factory->get('SideBar')->asBootstrap();
+$navbar  = $builder->get('MyNavBar')->asUl();
+$sidebar = $builder->get('SideBar')->asBootstrap();
 // ...    
 ```
 
@@ -157,7 +157,7 @@ You can also create your custom renderers by extending the abstract class `Lavar
 
 // ...
 $customRenderer = new CustomRenderer();
-$factory->get('myNavBar')->render($customerRenderer);
+$builder->get('myNavBar')->render($customerRenderer);
 // ...
 ```
 
@@ -170,7 +170,7 @@ You can also render a portion of the menu instead of the whole menu:
 ```php
 <?php
 // ...
-$factory->get('myNavbar')->get('about')->asBootstrap();
+$builder->get('myNavbar')->get('about')->asBootstrap();
 ```
 The preceding example will only render the children of item `About`.
 
@@ -179,19 +179,19 @@ Or you can use the magic "Where" method to query through the items and render th
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
 // First Menu
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home')->data('show' => true);
   $menu->add('About', 'about')->data('show' => true);
   $menu->add('services', 'services')->data('show' => true);
   $menu->add('Contact', 'contact')->data('show' => true);
 });
 
-$factory->get('MyNavBar')->whereShow(true);
+$builder->get('MyNavBar')->whereShow(true);
 ```
 
 Magic "Where" methods are explained in detail in the next sections.
@@ -223,11 +223,11 @@ Needless to say, items can have sub-items:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   
   $menu->add('Home');
     
@@ -364,12 +364,12 @@ As mentioned in the basic examples earlier, we can use item's nickname to refer 
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
 // ...
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home');
   // ...
 
@@ -385,19 +385,19 @@ Or  the get the items from outside the callable:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
 // ...
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home');
   // ... 
 });
 
-$home = $factory->get('myNavBar)->home;
+$home = $builder->get('myNavBar)->home;
 // Or
-$home = $factory->get('myNavBar)->get('home');
+$home = $builder->get('myNavBar)->get('home');
 ```
 
 If you're not comfortable with the above methods, you may want to store the item in a variable:
@@ -431,18 +431,18 @@ Here's an example:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   $menu->add('Home');
   $menu->add('About', about');
   $menu->add('services', 'services');
   $menu->add('Contact', 'contact');
 });
 
-$items = $factory->get('MyNavBar')->getChildren();
+$items = $builder->get('MyNavBar')->getChildren();
 
 // ...
 ```
@@ -452,11 +452,11 @@ $items = $factory->get('MyNavBar')->getChildren();
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
-$factory->make('MyNavBar', function($menu) {
+$builder->make('MyNavBar', function($menu) {
   //...
   $menu->add('About', 'about');
     $menu->about->add('Goals', 'goals');
@@ -507,10 +507,10 @@ Since all the menu items are rendered as HTML elements (like list items or divs)
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
 
   // As you can see, you need to pass the second parameter as an associative array:
   $menu->add('Home',     array('url'  => 'home',  'class' => 'navbar navbar-home', 'id' => 'home'));
@@ -609,10 +609,10 @@ Just like each item, `Link` also has an `attr()` method, which functions exactly
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
 //  ...
 $about = $menu->add('About', ['url'  => 'about', 'class' => 'navbar navbar-about dropdown']);
 $about->getLink()->attr(['class' => 'dropdown-toggle', 'data-toggle' => 'dropdown']);
@@ -680,10 +680,10 @@ You can append or prepend HTML or plain-text to each item's title after it is de
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
     // ...
     $about = $menu->add('About', array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));
 
@@ -766,17 +766,17 @@ Normally, you don't have to define a matcher when creating menus, but if you wan
 
 ```php
 <?ph
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 use Lavary\Menus\Matcher\Matcher;
 use Lavary\Menus\Matcher\Pattern\UriPattern;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
 $matcher = new Matcher();
 $matcher->addPattern(new YourCustomPattern());
 $matcher->addPattern(new UriPattern('current/request/uri'));
 
-$factory->setMatcher($matcher);
+$builder->setMatcher($matcher);
 
 $menu->make('MyNavBar', function ($m) {
   // ...
@@ -805,17 +805,17 @@ You can also use regular expressions to match a URL. What you need to do is firs
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 use Lavary\Menus\Matcher\Matcher;
 use Lavary\Menus\Matcher\Pattern\RegexPattern;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
 $matcher = new Matcher();
 $matcher->addPattern(new RegexPattern('/\/books\/(.*)/'));
 $matcher->addPattern(new RegexPattern('/\/authors\/(.*)/'));
 
-$factory->setMatcher($matcher);
+$builder->setMatcher($matcher);
 
 $menu->make('MyNavBar', function ($m) {
   // ...
@@ -833,17 +833,17 @@ As a shortcut you can use `addRegex` function on the matcher to do the same thin
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 use Lavary\Menus\Matcher\Matcher;
 use Lavary\Menus\Matcher\Pattern\RegexPattern;
 
-$factory = new MenuFactory();
+$builder = new MenuBuilder();
 
 $matcher = new Matcher();
 $matcher->addRegex('/\/books\/(.*)/');
 $matcher->addRegex('/\/authors\/(.*)/');
 
-$factory->setMatcher($matcher);
+$builder->setMatcher($matcher);
 
 // ...
 ```
@@ -857,10 +857,10 @@ One the most amazing things about Menus is **menu groups**. Sometimes you may ne
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
 
   $menu->add('Home', array('url'  => 'home', 'class' => 'navbar navbar-home', 'id' => 'home'));
   
@@ -895,10 +895,10 @@ While using the grouping feature, we can add prefixes to be prepended to the ite
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function ($menu) {
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function ($menu) {
 
      $menu->add('Home', array('url'  => 'home', );  // URL: /home
     $menu->add('About', array('url'  => 'about', 'class' => 'navbar navbar-about dropdown'));  // URL: /about
@@ -940,10 +940,10 @@ Menus supports nested grouping as well. A menu group merges its own attribute wi
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
     // ...  
     $menu->group(['prefix' => 'pages', 'data-info' => 'info'], function($m){       
         $m->add('About', 'about');       
@@ -990,10 +990,10 @@ Lastly, if you call it without any arguments. it will return all data as an arra
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
 
   // ...
   
@@ -1045,10 +1045,10 @@ The following example will filter the items based on metadata `show`.
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
 
     $menu->add('Home', 'home')->data('show', true);
     $menu->add('About', 'about')->data('show', true);
@@ -1069,10 +1069,10 @@ Let's just imagin the `User` model can check whether the user has an specific pe
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('MyNavBar', function($menu){
+$builder = new MenuBuilder();
+$builder->make('MyNavBar', function($menu){
   // ...
   $menu->add('Users', array('url'  => 'admin/users'))
        ->data('permission', 'manage_users');
@@ -1096,10 +1096,10 @@ To sort the items based a metadata:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('main', function ($menu) {
+$builder = new MenuBuilder();
+$builder->make('main', function ($menu) {
     $menu->add('About', '#')     ->data('order', 2);
     $menu->add('Home', '#')      ->data('order', 1);
     $menu->add('Services', '#')  ->data('order', 3);
@@ -1119,10 +1119,10 @@ You can also sort items by passing a callback function:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 
-$factory = new MenuFactory();
-$factory->make('main', function($m){
+$builder = new MenuBuilder();
+$builder->make('main', function($m){
 
     $m->add('About')     ->data('order', 2);
     $m->add('Home')      ->data('order', 1);
@@ -1153,15 +1153,15 @@ Here's the list of options you can modify inside the file:
 | active_attributes      | A list of attributes to be added to the current item                                                              | YAML options     | class: active |
 | active_element         | You can choose the HTML element to which you want to add activation attributes  (anchor or the wrapping element). | `item` or `link` | `item`          |
 
-To  use your own configuration file you can create an instance of `\Lavary\Menus\Configuration\Configuration` and pass it the `MenuFactory` class constructor.
+To  use your own configuration file you can create an instance of `\Lavary\Menus\Configuration\Configuration` and pass it the `MenuBuilder` class constructor.
 
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 use Lavary\Menus\Configuration\Configuration;
 
-$factory = new MenuFactory(new Configuration('/path/to/menu.yml'));
+$builder = new MenuBuilder(new Configuration('/path/to/menu.yml'));
 
 // ...
 
@@ -1172,11 +1172,11 @@ Alternatively you can use `setConfiguration()`:
 ```php
 <?php
 
-use Lavary\Menus\MenuFactory;
+use Lavary\Menus\MenuBuilder;
 use Lavary\Menus\Configuration\Configuration;
 
-$factory = new MenuFactory();
-$factory->setConfiguration(new Configuration('/path/to/menu.yml'));
+$builder = new MenuBuilder();
+$builder->setConfiguration(new Configuration('/path/to/menu.yml'));
 // ...
 
 ```
