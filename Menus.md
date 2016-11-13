@@ -95,7 +95,7 @@ Menus currently provides four rendering method out of the box: `asUl()`, `asOl()
 
 ```php
 // ...
-echo $menu->get('myNavBar')->asUl();
+echo $menu->get('MyNavBar')->asUl();
 ```
 
 Which outputs:
@@ -113,7 +113,7 @@ Here's another example:
 
 ```php
 // ...
-echo $menu->get('myNavBar')->asUl();
+echo $menu->get('MyNavBar')->asDiv();
 ```
 
 Which outputs:
